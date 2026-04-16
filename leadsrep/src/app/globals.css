@@ -5,129 +5,517 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Base ─────────────────────────────────────── */
 :root {
-  --background: #F2EFEA;
-  --foreground: #2C2824;
+  --bg: #F4F1EC;
+  --bg-warm: #EDE9E3;
+  --surface: rgba(255, 255, 255, 0.55);
+  --surface-hover: rgba(255, 255, 255, 0.7);
+  --border: rgba(0, 0, 0, 0.06);
+  --border-strong: rgba(0, 0, 0, 0.1);
+  --ink: #1A1714;
+  --ink-muted: rgba(26, 23, 20, 0.5);
+  --ink-faint: rgba(26, 23, 20, 0.25);
+  --accent: #C48C56;
+  --accent-soft: rgba(196, 140, 86, 0.12);
+  --user-bg: #1A1714;
+  --user-fg: #F4F1EC;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Card Flashlight Effect */
-.card-flashlight {
-  position: relative;
-  background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 0, 0, 0.05);
   overflow: hidden;
-  transition: transform 0.3s ease;
 }
 
-.card-flashlight::before {
-  content: "";
-  position: absolute;
+/* ── Layout ───────────────────────────────────── */
+.chat-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Ambient Background ───────────────────────── */
+.ambient-bg {
+  position: fixed;
   inset: 0;
-  background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.8), transparent 40%);
   z-index: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(196, 140, 86, 0.08), transparent),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(196, 140, 86, 0.06), transparent),
+    radial-gradient(ellipse 100% 80% at 50% 50%, var(--bg), var(--bg-warm));
   pointer-events: none;
 }
 
-.card-flashlight::after {
-  content: "";
+/* ── Header ───────────────────────────────────── */
+.chat-header {
+  position: relative;
+  z-index: 10;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--user-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-dot {
   position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), rgba(0, 0, 0, 0.15), transparent 40%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: 1;
+  bottom: -1px;
+  right: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34D399;
+  border: 2px solid var(--bg);
+}
+
+.header-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.header-subtitle {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-text {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── Messages Area ────────────────────────────── */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  z-index: 5;
+}
+
+.messages-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
+  min-height: 100%;
+}
+
+/* ── Empty State ──────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 65vh;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.empty-icon-wrapper {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 28px;
+}
+
+.empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--user-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.empty-icon-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 24px;
+  border: 1px solid var(--accent);
   opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
+  animation: ring-expand 3s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-.card-flashlight:hover::before,
-.card-flashlight:hover::after {
-  opacity: 1;
+.empty-icon-ring.delay {
+  animation-delay: 1.5s;
 }
 
-/* Sonar Ring Animation */
-@keyframes sonar {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
+@keyframes ring-expand {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: var(--ink-muted);
+  max-width: 380px;
+  line-height: 1.6;
+  margin-bottom: 40px;
+  font-weight: 400;
+}
+
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+}
+
+@media (max-width: 500px) {
+  .suggestions-grid {
+    grid-template-columns: 1fr;
   }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
-  }
 }
 
-.sonar-ring {
-  animation: sonar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  pointer-events: none;
+.suggestion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
 }
 
-/* Chat Container Flashlight */
-.chat-container {
+.suggestion-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+}
+
+.suggestion-num {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+}
+
+.suggestion-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.suggestion-desc {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* ── Messages ─────────────────────────────────── */
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.message-row {
+  display: flex;
+  gap: 10px;
+  animation: msg-in 0.35s ease-out;
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message-user {
+  justify-content: flex-end;
+}
+
+.message-assistant {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.message-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--user-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.message-bubble {
+  max-width: 75%;
   position: relative;
 }
 
-/* Scrollbar Styling */
-::-webkit-scrollbar {
+@media (max-width: 640px) {
+  .message-bubble { max-width: 88%; }
+}
+
+.bubble-user {
+  background: var(--user-bg);
+  color: var(--user-fg);
+  padding: 12px 18px;
+  border-radius: var(--radius) var(--radius) 6px var(--radius);
+}
+
+.bubble-assistant {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  border-radius: 6px var(--radius) var(--radius) var(--radius);
+}
+
+.user-text {
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.assistant-content {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Typing Indicator ─────────────────────────── */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.typing-indicator span {
   width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  animation: bounce 1.2s infinite;
 }
 
-::-webkit-scrollbar-track {
+.typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loading-text {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* ── Input Area ───────────────────────────────── */
+.chat-input-area {
+  position: relative;
+  z-index: 10;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.input-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 24px 12px;
+}
+
+.input-form {
+  width: 100%;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 6px 6px 16px;
+  transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 3px rgba(196, 140, 86, 0.08);
+}
+
+.chat-textarea {
+  flex: 1;
+  border: none;
   background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(44, 40, 36, 0.15);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(44, 40, 36, 0.25);
-}
-
-/* Smooth transitions */
-* {
-  scroll-behavior: smooth;
-}
-
-/* Textarea auto-resize */
-textarea {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  resize: none;
+  outline: none;
+  line-height: 1.5;
+  padding: 8px 0;
+  min-height: 40px;
+  max-height: 120px;
   field-sizing: content;
 }
 
-/* Animation for message appearance */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.chat-textarea::placeholder {
+  color: var(--ink-faint);
 }
 
-.space-y-6 > div {
-  animation: fadeInUp 0.3s ease-out;
+.chat-textarea:disabled {
+  opacity: 0.5;
+}
+
+.send-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  background: var(--ink);
+  color: var(--user-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.send-button:hover:not(:disabled) {
+  background: #2C2824;
+  transform: scale(1.04);
+}
+
+.send-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.send-button:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.input-hint {
+  text-align: center;
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  letter-spacing: 0.01em;
+}
+
+/* ── Scrollbar ────────────────────────────────── */
+.chat-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.15);
 }
